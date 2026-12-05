@@ -8,8 +8,10 @@ service cloud.firestore {
         request.auth.token.email in ['EMAIL_PAPA@gmail.com', 'EMAIL_MAMA@gmail.com'];
     }
 
+    // Gantikan dengan Gmail anak. Hanya akaun ini boleh guna aplikasi.
     function isOwner(uid) {
-      return request.auth != null && request.auth.uid == uid;
+      return request.auth != null && request.auth.uid == uid &&
+        request.auth.token.email == 'EMAIL_ANAK@gmail.com';
     }
 
     match /users/{uid} {

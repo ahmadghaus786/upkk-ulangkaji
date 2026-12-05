@@ -141,7 +141,7 @@ footer{color:var(--soft);font-size:14px}
 </div></header>
 
 <main class="band"><div class="wrap" id="view"></div></main>
-<footer class="band"><div class="wrap">Nota dan soalan disediakan sebagai bahan ulang kaji umum berdasarkan topik KAFA. Sentiasa rujuk buku teks dan ustaz/ustazah. Jika log masuk, markah disimpan dalam akaun. Jika tidak, markah disimpan dalam peranti ini sahaja.</div></footer>
+<footer class="band"><div class="wrap">Nota dan soalan disediakan sebagai bahan ulang kaji umum berdasarkan topik KAFA. Sentiasa rujuk buku teks dan ustaz/ustazah. Markah disimpan dalam akaun yang log masuk.</div></footer>
 
 <script>
 {
@@ -425,11 +425,16 @@ function guest(){try{return localStorage.getItem("upkk-guest")==="1"}catch(e){re
 function acct(){const a=document.getElementById('acct');
  if(MODE==="off"){a.innerHTML="";return}
  if(MODE==="failed"){a.innerHTML=`<span>Tidak dapat sambung untuk log masuk. Markah disimpan dalam peranti ini sahaja.</span>`;return}
- if(USER)a.innerHTML=`${USER.photo?`<img src="${esc(USER.photo)}" alt="" referrerpolicy="no-referrer">`:""}<span>${esc(USER.email)}${PARENT?" (ibu bapa)":" · markah disimpan dalam akaun"}</span>${PARENT?`<button class="gold" data-go="parent">Lihat markah anak</button>`:""}<button data-go="logout">Log keluar</button>`;
- else if(MODE==="on")a.innerHTML=`<span>Belum log masuk.</span><button class="gold" data-go="login">Log masuk dengan Google</button>`;
+ if(USER&&view.querySelector('.login'))a.innerHTML="";
+ else if(USER)a.innerHTML=`${USER.photo?`<img src="${esc(USER.photo)}" alt="" referrerpolicy="no-referrer">`:""}<span>${esc(USER.email)}${PARENT?" (ibu bapa)":" · markah disimpan dalam akaun"}</span>${PARENT?`<button class="gold" data-go="parent">Lihat markah anak</button>`:""}<button data-go="logout">Log keluar</button>`;
+ else if(MODE==="on")a.innerHTML="";
  else a.innerHTML=""}
 function loginView(){Q=null;header();
- view.innerHTML=`<div class="login"><h2>Log masuk</h2><p>Log masuk dengan akaun Gmail supaya markah disimpan dan Mama & Papa boleh melihatnya.</p><button class="gbtn" data-go="login">${G}Log masuk dengan Google</button><div class="err" id="lerr" role="alert"></div><p><button class="linkbtn" data-go="guest">Teruskan tanpa log masuk</button></p><p style="font-size:14px">Tanpa log masuk, markah hanya disimpan dalam peranti ini.</p></div>`}
+ view.innerHTML=`<div class="login"><h2>Log masuk</h2><p>Log masuk dengan akaun Gmail supaya markah disimpan dan Mama & Papa boleh melihatnya.</p><button class="gbtn" data-go="login">${G}Log masuk dengan Google</button><div class="err" id="lerr" role="alert"></div></div>`}
+function deniedView(){Q=null;header();
+ view.innerHTML=`<div class="login"><h2>Tiada akses</h2><p>Akaun <b>${esc(USER?USER.email:"")}</b> tidak dibenarkan menggunakan aplikasi ini.</p><button class="btn" data-go="logout">Log masuk dengan akaun lain</button></div>`}
+function failView(){Q=null;header();
+ view.innerHTML=`<div class="login"><h2>Tidak dapat sambung</h2><p>Aplikasi perlu internet untuk log masuk. Semak sambungan, kemudian cuba lagi.</p><button class="btn" onclick="location.reload()">Cuba lagi</button></div>`}
 const fmtT=t=>{try{const d=t&&t.toDate?t.toDate():null;return d?d.toLocaleDateString("ms-MY",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("ms-MY",{hour:"numeric",minute:"2-digit"}):"–"}catch(e){return"–"}};
 async function parentView(){Q=null;view.innerHTML=`<div class="bar"><button class="btn ghost" data-go="home">← Kembali</button><h2>Markah anak</h2></div><p>Memuatkan…</p>`;
  let kids;try{kids=await CLOUD.loadKids()}catch(e){console.warn(e);view.innerHTML=`<div class="bar"><button class="btn ghost" data-go="home">← Kembali</button><h2>Markah anak</h2></div><p class="err">Tidak dapat memuatkan markah. Semak sambungan internet atau peraturan Firestore.</p>`;return}
@@ -440,18 +445,18 @@ async function parentView(){Q=null;view.innerHTML=`<div class="bar"><button clas
   <div class="bars">${SUBJ.map(s=>{const b=+d.best[s.id]||0;return`<div class="br" style="--c:${s.c}"><span>${s.n}</span><div class="meter"><i style="width:${b}%"></i></div><b>${b}%</b></div>`}).join('')}</div>
   <h3 style="font-size:20px;margin:6px 0">Kuiz terkini</h3>${k.results.length?`<div class="scroll"><table><tr><th>Masa</th><th>Kuiz</th><th>Markah</th><th>Perlu ulang kaji</th></tr>${k.results.map(r=>`<tr><td style="white-space:nowrap">${fmtT(r.at)}</td><td>${esc(r.title||"")}</td><td class="n">${+r.k||0}/${+r.n||0} (${+r.pct||0}%)</td><td>${esc((r.weak||[]).join(", ")||"–")}</td></tr>`).join('')}</table></div>`:`<p class="sm">Belum ada kuiz.</p>`}</section>`}).join(''):`<p>Belum ada markah anak. Minta anak log masuk dan jawab satu kuiz.</p>`)}
 window.APP={
- ready(api){CLOUD=api;MODE=api?"on":"failed";acct();if(!api)home()},
+ ready(api){CLOUD=api;MODE=api?"on":"failed";acct();if(!api)failView()},
  async user(u){USER=u;PARENT=false;
-  if(!u){P=clean(loadLocal(KEY));nm.value=P.name;acct();if(guest())home();else loginView();return}
+  if(!u){P=clean(loadLocal(KEY));nm.value=P.name;acct();loginView();return}
   view.innerHTML=`<p>Memuatkan markah…</p>`;
   try{PARENT=await CLOUD.isParent()}catch(e){}
-  let cloud=null;if(!PARENT){try{cloud=await CLOUD.loadMe()}catch(e){console.warn(e)}}
+  let cloud=null;if(!PARENT){try{cloud=await CLOUD.loadMe()}catch(e){console.warn(e);if(String(e.code||"").includes("permission-denied")){acct();deniedView();return}}}
   const local=loadLocal(keyFor());
   P=cloud?merge(cloud,local||{}):merge(local||loadLocal(KEY)||{},{});
   if(!P.name&&u.name)P.name=u.name.split(" ")[0];nm.value=P.name;save();acct();
   if(PARENT)parentView();else home()}
 };
-if(MODE==="off")home();else{view.innerHTML=`<p>Memuatkan…</p>`;setTimeout(()=>{if(MODE==="loading"){MODE="failed";acct();home()}},10000)}
+if(MODE==="off")home();else{view.innerHTML=`<p>Memuatkan…</p>`;setTimeout(()=>{if(MODE==="loading"){MODE="failed";acct();failView()}},10000)}
 }
 </script>
 <script type="module">
