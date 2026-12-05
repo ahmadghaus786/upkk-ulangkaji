@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UPKK Ulang Kaji</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning for a 10–11 year old: warm, bright, encouraging
+   IDEA a KAFA exercise book with a star chart: every subject fills a point of the star
+   PICTURE a large star of achievement, 7 segments filling with each subject's best score
+   COLOUR deep teal band, white paper, saffron accent, one bright colour per subject
+   TYPE Baloo 2 display + Nunito text + Noto Naskh Arabic for Jawi and Arabic
+   LAYOUT band with title + star; subject cards below in a grid; phone stacks title, star, cards */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1a1f);--ink:light-dark(#14262b,#e9f1f2);--soft:light-dark(#5a6d72,#9fb3b7);--band:light-dark(#0f4c5c,#0a3540);--bandInk:#ffffff;--sun:#f6a821;--card:light-dark(#f4f8f8,#14272d);--line:light-dark(#d8e3e5,#24414a);--ok:#1f9d55;--bad:#d64545}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.ar{font-family:"Noto Naskh Arabic","Amiri",serif;direction:rtl;unicode-bidi:isolate;font-weight:500}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:var(--bandInk);background-image:radial-gradient(circle at 85% 30%,rgba(246,168,33,.18),transparent 55%)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(36px,5.5vw,56px)}
+.hero p{margin:10px 0 0;font-size:17px;opacity:.92;max-width:34em}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.stat{background:rgba(255,255,255,.1);border-radius:14px;padding:10px 16px}
+.stat b{display:block;font:800 28px/1.1 "Baloo 2",sans-serif;color:var(--sun)}
+.stat span{font-size:14px;opacity:.9}
+.namebox{display:flex;gap:8px;align-items:center;margin-top:20px;flex-wrap:wrap}
+.namebox label{font-size:14px;opacity:.9}
+.namebox input{font:16px Nunito,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;width:200px}
+.namebox input::placeholder{color:rgba(255,255,255,.6)}
+.fig{position:relative;min-height:340px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font-family:"Baloo 2",sans-serif}
+button{font:700 16px Nunito,sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:0;cursor:pointer;color:inherit;background:var(--card)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn{background:var(--band);color:#fff}
+.btn.sun{background:var(--sun);color:#1b1300}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.sub{background:var(--card);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;border-top:8px solid var(--c)}
+.sub .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sub h3{font-size:24px}
+.sub .ar{font-size:22px;color:var(--c)}
+.sub p{margin:0;color:var(--soft);font-size:15px}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .6s}
+.meta{font-size:14px;color:var(--soft);display:flex;justify-content:space-between}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1}
+.sub .row .k{background:var(--c);color:#fff}
+.extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
+.wide{background:var(--card);border-radius:18px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.wide h3{font-size:22px}.wide p{margin:4px 0 0;color:var(--soft);font-size:15px}
+h2.sec{font-size:30px;margin-bottom:16px}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.bar h2{font-size:clamp(28px,4vw,40px)}
+.notes{max-width:820px}
+.note{background:var(--card);border-radius:18px;padding:18px 22px;margin-bottom:16px;border-left:6px solid var(--c)}
+.note h3{font-size:22px;margin-bottom:8px}
+.note ul,.note ol{margin:0;padding-left:22px}
+.note li{margin:4px 0}
+.note .ar{font-size:1.25em}
+.tip{background:color-mix(in srgb,var(--sun) 18%,var(--bg));border-radius:12px;padding:10px 14px;margin-top:10px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+.quiz{max-width:760px;margin:0 auto}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.dots i{width:22px;height:8px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.now{background:var(--c)}
+.qcard{background:var(--card);border-radius:22px;padding:clamp(18px,4vw,32px);border-top:8px solid var(--c)}
+.qcard .num{color:var(--soft);font-size:14px;font-weight:700}
+.qcard h3{font-size:clamp(22px,3.4vw,28px);margin:8px 0 14px;line-height:1.25;letter-spacing:0}
+.big{font-size:clamp(44px,9vw,72px);text-align:center;margin:6px 0 16px;line-height:1.6}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--bg);border:2px solid var(--line);padding:12px 16px;font-weight:600;display:flex;gap:12px;align-items:center}
+.opt:hover:not(:disabled){border-color:var(--c)}
+.opt .l{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-weight:800}
+.opt .ar{font-size:26px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.opt:disabled{cursor:default;color:var(--ink)}
+.fb{margin-top:16px;border-radius:14px;padding:12px 16px;font-size:16px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 15%,var(--bg))}
+.fb.no{background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.next{margin-top:16px;display:flex;justify-content:flex-end}
+.result{text-align:center}
+.result .score{font:800 clamp(64px,14vw,110px)/1 "Baloo 2",sans-serif;color:var(--c)}
+.review{text-align:left;margin-top:24px}
+.review li{margin-bottom:12px}
+.review .e{color:var(--soft);font-size:15px}
+footer{color:var(--soft);font-size:14px}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}.fig{min-height:280px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+  <div>
+    <h1 id="hello">Assalamualaikum! Jom ulang kaji UPKK</h1>
+    <p>Baca nota ringkas, kemudian cuba kuiz. Setiap subjek mengisi satu bucu bintang. Penuhkan bintang sebelum hari peperiksaan!</p>
+    <div class="stats">
+      <div class="stat"><b id="sAns">0</b><span>soalan dijawab</span></div>
+      <div class="stat"><b id="sPct">0%</b><span>jawapan betul</span></div>
+      <div class="stat"><b id="sWrong">0</b><span>soalan untuk diulang</span></div>
+    </div>
+    <div class="namebox"><label for="nm">Nama:</label><input id="nm" placeholder="Tulis nama di sini" maxlength="24" autocomplete="off"></div>
+  </div>
+  <div class="fig" id="starFig"><svg id="star" role="img" aria-label="Bintang pencapaian bagi setiap subjek"></svg></div>
+</div></header>
+
+<main class="band"><div class="wrap" id="view"></div></main>
+<footer class="band"><div class="wrap">Nota dan soalan disediakan sebagai bahan ulang kaji umum berdasarkan topik KAFA. Sentiasa rujuk buku teks dan ustaz/ustazah. Kemajuan disimpan dalam pelayar peranti ini sahaja.</div></footer>
+
+<script>
+{
+/* ---------- CONTENT ---------- */
+const SUBJ=[
+{id:"quran",n:"Al-Quran & Tajwid",a:"القرآن",c:"#0e8a7e",d:"Fakta surah, hukum nun mati, mim mati, qalqalah dan mad.",
+notes:[
+["Fakta al-Quran",`<ul><li>Al-Quran mengandungi <b>114 surah</b> dan <b>30 juzuk</b>.</li><li>Diturunkan kepada Nabi Muhammad s.a.w. melalui <b>Malaikat Jibril</b>, dalam bulan <b>Ramadan</b>.</li><li>Wahyu pertama: <b>Surah al-'Alaq ayat 1 hingga 5</b> di Gua Hira'.</li><li>Surah pertama dalam mushaf: <b>al-Fatihah</b> (7 ayat, digelar Ummul Kitab).</li><li>Surah terpanjang: <b>al-Baqarah</b> (286 ayat). Surah terpendek: <b>al-Kauthar</b> (3 ayat).</li><li>Surah terakhir: <b>an-Nas</b> (6 ayat).</li></ul>`],
+["Surah-surah pendek",`<div class="scroll"><table><tr><th>Surah</th><th>Ayat</th><th>Isi penting</th></tr><tr><td>Al-Ikhlas</td><td>4</td><td>Keesaan Allah</td></tr><tr><td>Al-Falaq</td><td>5</td><td>Memohon perlindungan daripada kejahatan makhluk</td></tr><tr><td>An-Nas</td><td>6</td><td>Memohon perlindungan daripada bisikan syaitan</td></tr><tr><td>Al-'Asr</td><td>3</td><td>Rugi kecuali orang beriman dan beramal soleh</td></tr><tr><td>Al-Kauthar</td><td>3</td><td>Nikmat sungai al-Kauthar; suruhan solat dan berkorban</td></tr><tr><td>Al-Fil</td><td>5</td><td>Kisah tentera bergajah Abrahah</td></tr></table></div>`],
+["Hukum nun mati (نْ) dan tanwin",`<ol><li><b>Izhar Halqi</b> – dibaca jelas. Huruf: <span class="ar">ء ه ع ح غ خ</span> (6 huruf)</li><li><b>Idgham</b> – dimasukkan. Huruf: <span class="ar">ي ر م ل و ن</span> (يرملون)<br>Idgham bighunnah (dengung): <span class="ar">ي ن م و</span> · Idgham bila ghunnah: <span class="ar">ل ر</span></li><li><b>Iqlab</b> – tukar bunyi kepada mim. Huruf: <span class="ar">ب</span> sahaja</li><li><b>Ikhfa' Haqiqi</b> – dibaca samar dengan dengung. 15 huruf yang selebihnya.</li></ol>`],
+["Hukum mim mati (مْ)",`<ul><li><b>Ikhfa' Syafawi</b> – bertemu <span class="ar">ب</span>, dibaca samar dengan dengung.</li><li><b>Idgham Mithlain</b> (Idgham Mimi) – bertemu <span class="ar">م</span>, dengung.</li><li><b>Izhar Syafawi</b> – bertemu huruf selain ب dan م, dibaca jelas.</li></ul>`],
+["Qalqalah, Ghunnah dan Mad",`<ul><li><b>Qalqalah</b> – bunyi melantun. Huruf: <span class="ar">ق ط ب ج د</span> (قطب جد).<br>Qalqalah Sughra: di tengah kalimah · Qalqalah Kubra: di hujung kalimah ketika waqaf.</li><li><b>Ghunnah Musyaddadah</b> – <span class="ar">نّ</span> dan <span class="ar">مّ</span> bersabdu, dengung 2 harakat.</li><li><b>Mad Asli</b> (Mad Tabi'i) – dipanjangkan <b>2 harakat</b>. Huruf mad: <span class="ar">ا و ي</span>.</li></ul><div class="tip">Cara ingat qalqalah: <b>"qutbu jadin"</b>.</div>`]
+],
+q:[
+["Berapakah bilangan surah dalam al-Quran?",["114","113","124","30"],"Al-Quran ada 114 surah dan 30 juzuk."],
+["Berapakah bilangan juzuk dalam al-Quran?",["30","114","40","20"],"Al-Quran dibahagikan kepada 30 juzuk."],
+["Surah yang paling panjang dalam al-Quran ialah…",["Al-Baqarah","Al-Fatihah","Ali 'Imran","Yasin"],"Al-Baqarah mempunyai 286 ayat."],
+["Surah yang paling pendek dalam al-Quran ialah…",["Al-Kauthar","Al-Ikhlas","An-Nas","Al-Fatihah"],"Al-Kauthar hanya 3 ayat."],
+["Berapakah ayat dalam Surah al-Fatihah?",["7","5","6","4"],"Al-Fatihah ada 7 ayat dan digelar Ummul Kitab."],
+["Wahyu pertama yang diturunkan ialah…",["Surah al-'Alaq ayat 1-5","Surah al-Fatihah","Surah al-Muddaththir","Surah al-Ikhlas"],"Wahyu pertama diturunkan di Gua Hira': Surah al-'Alaq ayat 1 hingga 5."],
+["Surah al-Ikhlas menerangkan tentang…",["Keesaan Allah","Kisah tentera bergajah","Perlindungan daripada syaitan","Hari Kiamat"],"Al-Ikhlas (4 ayat) menerangkan keesaan Allah."],
+["Berapakah huruf Izhar Halqi?",["6","4","15","2"],"Huruf Izhar Halqi: ء ه ع ح غ خ (6 huruf)."],
+["Nun mati atau tanwin bertemu huruf ب. Apakah hukumnya?",["Iqlab","Izhar Halqi","Idgham","Ikhfa' Haqiqi"],"Iqlab: bunyi nun ditukar kepada mim apabila bertemu ب."],
+["Huruf-huruf Idgham ialah…",["ي ر م ل و ن","ء ه ع ح غ خ","ق ط ب ج د","ا و ي"],"Huruf Idgham dihimpun dalam kalimah يرملون.",1],
+["Huruf-huruf Qalqalah ialah…",["ق ط ب ج د","ي ر م ل و ن","ء ه ع ح غ خ","ب م و ف"],"Ingat: قطب جد (qutbu jadin).",1],
+["Mim mati bertemu huruf ب. Apakah hukumnya?",["Ikhfa' Syafawi","Izhar Syafawi","Idgham Mithlain","Iqlab"],"Mim mati + ب = Ikhfa' Syafawi."],
+["Mim mati bertemu huruf م. Apakah hukumnya?",["Idgham Mithlain","Ikhfa' Syafawi","Izhar Syafawi","Izhar Halqi"],"Mim mati + م = Idgham Mithlain (Idgham Mimi)."],
+["Mad Asli dibaca panjang sebanyak…",["2 harakat","4 harakat","6 harakat","1 harakat"],"Mad Asli (Mad Tabi'i) dipanjangkan 2 harakat."],
+["Berapakah huruf Ikhfa' Haqiqi?",["15","6","5","2"],"Ikhfa' Haqiqi ada 15 huruf."],
+["Nun dan mim yang bersabdu (نّ مّ) dibaca dengan…",["Dengung (Ghunnah)","Melantun (Qalqalah)","Jelas tanpa dengung","Panjang 6 harakat"],"Ghunnah Musyaddadah: dengung 2 harakat."],
+["Idgham yang TIDAK berdengung (bila ghunnah) ialah dengan huruf…",["ل dan ر","ي dan و","م dan ن","ب sahaja"],"Idgham bila ghunnah berlaku pada huruf ل dan ر."]
+]},
+{id:"akidah",n:"Akidah",a:"العقيدة",c:"#2f6fdb",d:"Rukun Iman, sifat Allah, malaikat, kitab dan rasul.",
+notes:[
+["Rukun Iman (6)",`<ol><li>Beriman kepada Allah</li><li>Beriman kepada Malaikat</li><li>Beriman kepada Kitab-kitab</li><li>Beriman kepada Rasul-rasul</li><li>Beriman kepada Hari Akhirat</li><li>Beriman kepada Qada' dan Qadar</li></ol>`],
+["Sifat 20 (sifat wajib bagi Allah)",`<div class="scroll"><table><tr><th>Sifat</th><th>Maksud</th><th>Lawan (mustahil)</th></tr>
+<tr><td>Wujud</td><td>Ada</td><td>'Adam – tiada</td></tr><tr><td>Qidam</td><td>Sedia (tiada permulaan)</td><td>Huduth – baharu</td></tr><tr><td>Baqa'</td><td>Kekal</td><td>Fana' – binasa</td></tr><tr><td>Mukhalafatuhu lil hawadith</td><td>Berbeza dengan makhluk</td><td>Menyerupai makhluk</td></tr><tr><td>Qiyamuhu binafsihi</td><td>Berdiri dengan sendiri</td><td>Berhajat kepada yang lain</td></tr><tr><td>Wahdaniyyah</td><td>Esa</td><td>Berbilang</td></tr><tr><td>Qudrat</td><td>Berkuasa</td><td>Lemah</td></tr><tr><td>Iradat</td><td>Berkehendak</td><td>Terpaksa</td></tr><tr><td>Ilmu</td><td>Mengetahui</td><td>Jahil</td></tr><tr><td>Hayat</td><td>Hidup</td><td>Mati</td></tr><tr><td>Sama'</td><td>Mendengar</td><td>Pekak</td></tr><tr><td>Basar</td><td>Melihat</td><td>Buta</td></tr><tr><td>Kalam</td><td>Berkata-kata</td><td>Bisu</td></tr></table></div><p>Tujuh sifat terakhir (Ma'nawiyah): Kaunuhu Qadiran, Muridan, 'Aliman, Hayyan, Sami'an, Basiran, Mutakalliman.</p>`],
+["10 Malaikat dan tugas",`<div class="scroll"><table><tr><th>Malaikat</th><th>Tugas</th></tr><tr><td>Jibril</td><td>Menyampaikan wahyu</td></tr><tr><td>Mikail</td><td>Menurunkan hujan dan membahagikan rezeki</td></tr><tr><td>Israfil</td><td>Meniup sangkakala</td></tr><tr><td>Izrail</td><td>Mencabut nyawa</td></tr><tr><td>Munkar & Nakir</td><td>Menyoal di alam kubur</td></tr><tr><td>Raqib</td><td>Mencatat amalan baik</td></tr><tr><td>'Atid</td><td>Mencatat amalan buruk</td></tr><tr><td>Malik</td><td>Menjaga neraka</td></tr><tr><td>Ridwan</td><td>Menjaga syurga</td></tr></table></div>`],
+["Kitab dan Rasul",`<ul><li><b>Taurat</b> – Nabi Musa a.s.</li><li><b>Zabur</b> – Nabi Daud a.s.</li><li><b>Injil</b> – Nabi Isa a.s.</li><li><b>Al-Quran</b> – Nabi Muhammad s.a.w.</li></ul><p>Rasul yang wajib diketahui: <b>25</b>. Rasul Ulul Azmi (5): Nabi Nuh, Ibrahim, Musa, Isa dan Muhammad.</p><p>Sifat wajib bagi rasul: <b>Siddiq</b> (benar), <b>Amanah</b> (dipercayai), <b>Tabligh</b> (menyampaikan), <b>Fatanah</b> (bijaksana).</p>`]
+],
+q:[
+["Berapakah Rukun Iman?",["6","5","4","13"],"Rukun Iman ada 6 perkara."],
+["Rukun Iman yang keenam ialah beriman kepada…",["Qada' dan Qadar","Hari Akhirat","Rasul-rasul","Malaikat"],"Rukun Iman ke-6: Qada' dan Qadar."],
+["Malaikat yang menyampaikan wahyu ialah…",["Jibril","Mikail","Israfil","Ridwan"],"Jibril menyampaikan wahyu kepada para rasul."],
+["Malaikat yang menurunkan hujan dan membahagikan rezeki ialah…",["Mikail","Jibril","Malik","Raqib"],"Mikail menurunkan hujan dan membahagikan rezeki."],
+["Malaikat yang meniup sangkakala ialah…",["Israfil","Izrail","Mikail","Munkar"],"Israfil akan meniup sangkakala."],
+["Malaikat yang mencabut nyawa ialah…",["Izrail","Israfil","'Atid","Ridwan"],"Izrail mencabut nyawa."],
+["Malaikat yang menyoal di alam kubur ialah…",["Munkar dan Nakir","Raqib dan 'Atid","Malik dan Ridwan","Jibril dan Mikail"],"Munkar dan Nakir menyoal manusia di alam kubur."],
+["Malaikat yang menjaga syurga ialah…",["Ridwan","Malik","Raqib","Jibril"],"Ridwan menjaga syurga; Malik menjaga neraka."],
+["Kitab Zabur diturunkan kepada…",["Nabi Daud a.s.","Nabi Musa a.s.","Nabi Isa a.s.","Nabi Ibrahim a.s."],"Zabur – Nabi Daud a.s."],
+["Kitab Taurat diturunkan kepada…",["Nabi Musa a.s.","Nabi Daud a.s.","Nabi Isa a.s.","Nabi Nuh a.s."],"Taurat – Nabi Musa a.s."],
+["Kitab Injil diturunkan kepada…",["Nabi Isa a.s.","Nabi Musa a.s.","Nabi Daud a.s.","Nabi Muhammad s.a.w."],"Injil – Nabi Isa a.s."],
+["Sifat Wujud bermaksud…",["Ada","Kekal","Sedia","Esa"],"Wujud = ada. Lawannya 'Adam (tiada)."],
+["Sifat Baqa' bermaksud…",["Kekal","Ada","Mendengar","Berkuasa"],"Baqa' = kekal. Lawannya Fana' (binasa)."],
+["Sifat Qidam bermaksud…",["Sedia (tiada permulaan)","Kekal","Melihat","Hidup"],"Qidam = sedia, tiada permulaan."],
+["Sifat Wahdaniyyah bermaksud Allah itu…",["Esa","Berkuasa","Mengetahui","Berkata-kata"],"Wahdaniyyah = Esa."],
+["Lawan (sifat mustahil) bagi Ilmu ialah…",["Jahil","Lemah","Buta","Bisu"],"Ilmu (mengetahui) lawannya Jahil."],
+["Sifat wajib rasul yang bermaksud 'menyampaikan' ialah…",["Tabligh","Siddiq","Amanah","Fatanah"],"Tabligh = menyampaikan ajaran Allah."],
+["Berapakah bilangan Rasul Ulul Azmi?",["5","4","25","10"],"Ulul Azmi: Nuh, Ibrahim, Musa, Isa, Muhammad."],
+["Berapakah bilangan nabi dan rasul yang wajib diketahui?",["25","5","10","20"],"25 nabi dan rasul disebut dalam al-Quran dan wajib diketahui."]
+]},
+{id:"ibadah",n:"Ibadah",a:"العبادة",c:"#e0681f",d:"Rukun Islam, bersuci, wudhu, solat, puasa, zakat dan haji.",
+notes:[
+["Rukun Islam (5)",`<ol><li>Mengucap dua kalimah syahadah</li><li>Mendirikan solat fardu</li><li>Berpuasa pada bulan Ramadan</li><li>Menunaikan zakat</li><li>Menunaikan haji bagi yang berkemampuan</li></ol>`],
+["Air dan najis",`<ul><li><b>Air mutlak</b> – suci dan menyucikan (air hujan, sungai, laut, perigi).</li><li><b>Air musyammas</b> – air terjemur dalam bekas logam, suci menyucikan tetapi makruh digunakan.</li><li><b>Air musta'mal</b> – sudah digunakan untuk bersuci wajib; suci tetapi tidak menyucikan.</li><li><b>Air mutanajjis</b> – air yang terkena najis.</li></ul>
+<div class="scroll"><table><tr><th>Najis</th><th>Contoh</th><th>Cara sucikan</th></tr><tr><td>Mukhaffafah (ringan)</td><td>Air kencing bayi lelaki bawah 2 tahun yang hanya minum susu ibu</td><td>Percikkan air ke tempat najis</td></tr><tr><td>Mutawassitah (sederhana)</td><td>Darah, nanah, air kencing, tahi</td><td>Hilangkan 'ain najis, kemudian basuh dengan air mutlak</td></tr><tr><td>Mughallazah (berat)</td><td>Anjing dan babi</td><td>Basuh 7 kali, salah satunya air bercampur tanah</td></tr></table></div>`],
+["Wudhu",`<p><b>Rukun wudhu (6):</b></p><ol><li>Niat</li><li>Membasuh muka</li><li>Membasuh kedua-dua tangan hingga siku</li><li>Menyapu sebahagian kepala</li><li>Membasuh kedua-dua kaki hingga buku lali</li><li>Tertib</li></ol><p><b>Perkara yang membatalkan wudhu:</b> keluar sesuatu dari qubul atau dubur; tidur yang tidak tetap punggung; hilang akal (pengsan, gila, mabuk); bersentuh kulit lelaki dan perempuan ajnabi tanpa berlapik; menyentuh kemaluan dengan tapak tangan.</p>`],
+["Solat",`<div class="scroll"><table><tr><th>Solat</th><th>Rakaat</th></tr><tr><td>Subuh</td><td>2</td></tr><tr><td>Zohor</td><td>4</td></tr><tr><td>Asar</td><td>4</td></tr><tr><td>Maghrib</td><td>3</td></tr><tr><td>Isyak</td><td>4</td></tr><tr><th>Jumlah sehari</th><th>17</th></tr></table></div><ul><li>Rukun solat ada <b>13</b>, bermula dengan niat dan berakhir dengan tertib.</li><li>Solat fardu 5 waktu diperintahkan pada peristiwa <b>Israk dan Mikraj</b>.</li><li><b>Sujud sahwi</b> dilakukan kerana terlupa (tertinggal sunat ab'adh, terlebih atau terkurang rakaat).</li><li><b>Tayammum</b> menggunakan debu tanah yang suci apabila tiada air atau tidak boleh menggunakan air.</li></ul>`],
+["Puasa, zakat dan haji",`<ul><li>Puasa wajib pada bulan <b>Ramadan</b>. Rukun puasa: niat dan menahan diri daripada perkara yang membatalkan puasa dari terbit fajar hingga terbenam matahari.</li><li><b>Zakat fitrah</b> dibayar dalam bulan Ramadan, sebelum solat Hari Raya Aidilfitri.</li><li><b>Rukun haji (6):</b> ihram, wukuf di Arafah, tawaf, sa'ie, bercukur atau bergunting, tertib.</li><li>Wukuf di Padang Arafah pada <b>9 Zulhijjah</b>.</li></ul>`]
+],
+q:[
+["Rukun Islam yang pertama ialah…",["Mengucap dua kalimah syahadah","Mendirikan solat","Berpuasa","Menunaikan zakat"],"Rukun Islam pertama: mengucap dua kalimah syahadah."],
+["Berapakah Rukun Islam?",["5","6","13","4"],"Rukun Islam ada 5 perkara."],
+["Jumlah rakaat solat fardu sehari semalam ialah…",["17","15","20","11"],"2+4+4+3+4 = 17 rakaat."],
+["Solat Maghrib ada berapa rakaat?",["3","2","4","5"],"Maghrib 3 rakaat."],
+["Air mutlak ialah air yang…",["Suci dan menyucikan","Suci tetapi tidak menyucikan","Terkena najis","Makruh digunakan"],"Air mutlak: suci dan boleh digunakan untuk bersuci."],
+["Air yang sudah digunakan untuk bersuci wajib dipanggil air…",["Musta'mal","Mutlak","Musyammas","Mutanajjis"],"Air musta'mal: suci tetapi tidak menyucikan."],
+["Anjing dan babi tergolong dalam najis…",["Mughallazah","Mukhaffafah","Mutawassitah","Ma'fu"],"Najis mughallazah ialah najis berat."],
+["Air kencing bayi lelaki bawah 2 tahun yang hanya minum susu ibu ialah najis…",["Mukhaffafah","Mughallazah","Mutawassitah","Hukmiah"],"Najis ringan; disucikan dengan memercikkan air."],
+["Cara menyucikan najis mughallazah ialah…",["Basuh 7 kali, sekali dengan air bercampur tanah","Percikkan air sahaja","Lap dengan kain","Basuh 3 kali"],"7 kali basuhan, salah satunya air bercampur tanah."],
+["Berapakah rukun wudhu?",["6","4","13","5"],"Rukun wudhu ada 6."],
+["Ketika berwudhu, tangan dibasuh hingga…",["Siku","Pergelangan tangan","Bahu","Jari"],"Membasuh kedua-dua tangan hingga siku."],
+["Antara perkara yang membatalkan wudhu ialah…",["Tidur yang tidak tetap punggung","Makan","Minum air","Bercakap"],"Tidur yang tidak tetap punggung membatalkan wudhu."],
+["Berapakah rukun solat?",["13","6","17","5"],"Rukun solat ada 13."],
+["Tayammum dilakukan dengan menggunakan…",["Debu tanah yang suci","Pasir pantai yang basah","Air mawar","Batu"],"Tayammum menggunakan debu tanah yang suci."],
+["Sujud sahwi dilakukan kerana…",["Terlupa dalam solat","Membaca ayat sajdah","Bersyukur","Solat berjemaah"],"Sujud sahwi ialah sujud kerana lupa."],
+["Zakat fitrah wajib dibayar sebelum…",["Solat Hari Raya Aidilfitri","Puasa Ramadan bermula","Hari Raya Aidiladha","Hujung tahun"],"Zakat fitrah ditunaikan dalam Ramadan, sebelum solat sunat Aidilfitri."],
+["Wukuf di Padang Arafah dilakukan pada…",["9 Zulhijjah","10 Zulhijjah","1 Syawal","27 Rejab"],"Wukuf pada 9 Zulhijjah, salah satu rukun haji."],
+["Berapakah rukun haji?",["6","5","13","4"],"Ihram, wukuf, tawaf, sa'ie, bercukur/bergunting, tertib."]
+]},
+{id:"sirah",n:"Sirah",a:"السيرة",c:"#b04aa8",d:"Kehidupan Nabi Muhammad s.a.w., hijrah dan para sahabat.",
+notes:[
+["Kelahiran dan keluarga",`<ul><li>Lahir pada <b>12 Rabiul Awal, Tahun Gajah</b> (570 Masihi) di <b>Makkah</b>.</li><li>Bapa: <b>Abdullah bin Abdul Muttalib</b> (wafat sebelum baginda lahir). Ibu: <b>Aminah binti Wahab</b> (wafat ketika baginda berumur 6 tahun).</li><li>Ibu susuan: <b>Halimatus Sa'diah</b>.</li><li>Dipelihara oleh datuknya <b>Abdul Muttalib</b>, kemudian bapa saudaranya <b>Abu Talib</b>.</li><li>Digelar <b>al-Amin</b> (yang dipercayai).</li><li>Berkahwin dengan <b>Siti Khadijah</b> ketika berumur 25 tahun.</li></ul>`],
+["Menjadi Rasul",`<ul><li>Menerima wahyu pertama di <b>Gua Hira'</b> ketika berumur <b>40 tahun</b>.</li><li>Orang pertama memeluk Islam: Siti Khadijah (wanita), Abu Bakar (lelaki dewasa), Ali bin Abi Talib (kanak-kanak), Zaid bin Harithah (hamba).</li><li><b>Bilal bin Rabah</b> – muazzin pertama.</li><li><b>Israk dan Mikraj</b> – perjalanan dari Masjidil Haram ke Masjidil Aqsa, kemudian naik ke langit. Perintah solat fardu 5 waktu.</li></ul>`],
+["Hijrah ke Madinah",`<ul><li>Nabi berhijrah bersama <b>Abu Bakar as-Siddiq</b>.</li><li>Bersembunyi di <b>Gua Thur</b> selama 3 hari.</li><li>Nama asal Madinah: <b>Yathrib</b>.</li><li>Masjid pertama dibina: <b>Masjid Quba'</b>. Kemudian Masjid Nabawi di Madinah.</li><li>Nabi mempersaudarakan golongan <b>Muhajirin</b> (dari Makkah) dan <b>Ansar</b> (penduduk Madinah).</li></ul>`],
+["Peperangan dan peristiwa penting",`<div class="scroll"><table><tr><th>Peristiwa</th><th>Tahun</th><th>Fakta</th></tr><tr><td>Perang Badar</td><td>2 H</td><td>Perang pertama, 17 Ramadan; 313 tentera Islam menang</td></tr><tr><td>Perang Uhud</td><td>3 H</td><td>Pemanah tidak mematuhi arahan Nabi</td></tr><tr><td>Perang Khandaq</td><td>5 H</td><td>Gali parit, cadangan Salman al-Farisi</td></tr><tr><td>Pembukaan Kota Makkah</td><td>8 H</td><td>Makkah dibuka tanpa pertumpahan darah</td></tr><tr><td>Wafat Nabi</td><td>11 H</td><td>Berumur 63 tahun</td></tr></table></div>`],
+["Khulafa' ar-Rasyidin",`<ol><li>Saidina Abu Bakar as-Siddiq</li><li>Saidina Umar al-Khattab</li><li>Saidina Uthman bin Affan</li><li>Saidina Ali bin Abi Talib</li></ol>`]
+],
+q:[
+["Nabi Muhammad s.a.w. dilahirkan pada…",["12 Rabiul Awal","1 Muharram","17 Ramadan","10 Zulhijjah"],"Baginda lahir 12 Rabiul Awal, Tahun Gajah."],
+["Nabi Muhammad s.a.w. dilahirkan di…",["Makkah","Madinah","Taif","Baitulmaqdis"],"Baginda lahir di Makkah."],
+["Siapakah ibu Nabi Muhammad s.a.w.?",["Aminah binti Wahab","Halimatus Sa'diah","Siti Khadijah","Fatimah"],"Ibu baginda: Aminah binti Wahab."],
+["Siapakah ibu susuan Nabi Muhammad s.a.w.?",["Halimatus Sa'diah","Aminah binti Wahab","Siti Aisyah","Ummu Aiman"],"Ibu susuan baginda: Halimatus Sa'diah."],
+["Selepas datuknya wafat, Nabi dipelihara oleh…",["Abu Talib","Abu Lahab","Abu Bakar","Hamzah"],"Bapa saudaranya Abu Talib memelihara baginda."],
+["Nabi menerima wahyu pertama di…",["Gua Hira'","Gua Thur","Masjid Quba'","Bukit Uhud"],"Wahyu pertama diterima di Gua Hira'."],
+["Nabi menjadi rasul ketika berumur…",["40 tahun","25 tahun","63 tahun","12 tahun"],"Baginda dilantik menjadi rasul pada umur 40 tahun."],
+["Isteri pertama Nabi Muhammad s.a.w. ialah…",["Siti Khadijah","Siti Aisyah","Siti Hafsah","Siti Fatimah"],"Siti Khadijah, juga wanita pertama memeluk Islam."],
+["Semasa hijrah, Nabi dan Abu Bakar bersembunyi di…",["Gua Thur","Gua Hira'","Bukit Safa","Padang Arafah"],"Mereka bersembunyi di Gua Thur selama 3 hari."],
+["Masjid pertama yang dibina oleh Nabi ialah…",["Masjid Quba'","Masjid Nabawi","Masjidil Haram","Masjidil Aqsa"],"Masjid Quba' dibina semasa hijrah."],
+["Nama asal kota Madinah ialah…",["Yathrib","Taif","Bakkah","Syam"],"Madinah dahulu dikenali sebagai Yathrib."],
+["Peperangan pertama dalam Islam ialah…",["Perang Badar","Perang Uhud","Perang Khandaq","Perang Tabuk"],"Perang Badar, 17 Ramadan tahun 2 Hijrah."],
+["Siapakah yang mencadangkan parit digali dalam Perang Khandaq?",["Salman al-Farisi","Umar al-Khattab","Khalid al-Walid","Bilal bin Rabah"],"Salman al-Farisi mencadangkan parit."],
+["Solat fardu 5 waktu diperintahkan dalam peristiwa…",["Israk dan Mikraj","Hijrah","Perang Badar","Pembukaan Kota Makkah"],"Perintah solat diterima ketika Israk dan Mikraj."],
+["Muazzin pertama dalam Islam ialah…",["Bilal bin Rabah","Abu Bakar","Zaid bin Harithah","Uthman bin Affan"],"Bilal bin Rabah melaungkan azan pertama."],
+["Khalifah pertama selepas Nabi wafat ialah…",["Abu Bakar as-Siddiq","Umar al-Khattab","Uthman bin Affan","Ali bin Abi Talib"],"Abu Bakar ialah khalifah pertama Khulafa' ar-Rasyidin."],
+["Nabi Muhammad s.a.w. wafat ketika berumur…",["63 tahun","40 tahun","70 tahun","53 tahun"],"Baginda wafat pada tahun 11 Hijrah, berumur 63 tahun."],
+["Penduduk Madinah yang membantu Muhajirin dipanggil…",["Ansar","Quraisy","Badwi","Yahudi"],"Golongan Ansar membantu kaum Muhajirin."]
+]},
+{id:"adab",n:"Adab & Akhlak",a:"الأدب",c:"#d4407a",d:"Adab harian: makan, tidur, tandas, masjid, ibu bapa dan guru.",
+notes:[
+["Adab harian",`<div class="scroll"><table><tr><th>Situasi</th><th>Adab</th></tr><tr><td>Makan</td><td>Basuh tangan, baca Bismillah, guna tangan kanan, duduk, baca doa selepas makan</td></tr><tr><td>Tidur</td><td>Berwudhu, baca doa, tidur mengiring ke kanan</td></tr><tr><td>Masuk tandas</td><td>Dahulukan kaki <b>kiri</b>, baca doa, jangan bercakap</td></tr><tr><td>Keluar tandas</td><td>Dahulukan kaki <b>kanan</b>, ucap <i>Ghufranaka</i></td></tr><tr><td>Masuk masjid</td><td>Dahulukan kaki <b>kanan</b>, baca doa, solat sunat Tahiyyatul Masjid</td></tr><tr><td>Keluar masjid</td><td>Dahulukan kaki <b>kiri</b></td></tr><tr><td>Bersin</td><td>Ucap <i>Alhamdulillah</i>; yang mendengar jawab <i>Yarhamukallah</i></td></tr><tr><td>Menguap</td><td>Tutup mulut dengan tangan</td></tr></table></div>`],
+["Adab sesama manusia",`<ul><li><b>Ibu bapa</b> – taat, bercakap lembut, tidak berkata "ah", mendoakan mereka.</li><li><b>Guru</b> – hormat, mendengar ketika guru mengajar, ikut nasihat.</li><li><b>Jiran</b> – berbuat baik, tidak mengganggu, berkongsi makanan.</li><li><b>Memberi salam</b> – sunat memberi salam, <b>wajib</b> menjawab salam.</li><li><b>Mendengar azan</b> – berhenti bercakap dan menjawab azan.</li></ul>`],
+["Akhlak terpuji dan tercela",`<p><b>Terpuji (mahmudah):</b> benar (siddiq), amanah, sabar, syukur, pemaaf, menepati janji, tolong-menolong.</p><p><b>Tercela (mazmumah):</b> berbohong, mengumpat, hasad dengki, sombong, mungkir janji, mencuri.</p><div class="tip">Tanda orang munafik: bila bercakap dia berbohong, bila berjanji dia mungkiri, bila diberi amanah dia khianat.</div>`]
+],
+q:[
+["Ketika masuk ke tandas, kita dahulukan kaki…",["Kiri","Kanan","Mana-mana","Kedua-duanya serentak"],"Masuk tandas kaki kiri, keluar kaki kanan."],
+["Ketika masuk ke masjid, kita dahulukan kaki…",["Kanan","Kiri","Mana-mana","Kedua-duanya serentak"],"Masuk masjid kaki kanan, keluar kaki kiri."],
+["Kita makan menggunakan tangan…",["Kanan","Kiri","Kedua-dua tangan","Sudu sahaja"],"Makan dan minum dengan tangan kanan."],
+["Sebelum makan, kita membaca…",["Bismillah","Alhamdulillah","Subhanallah","Astaghfirullah"],"Mulakan makan dengan Bismillah."],
+["Sunat tidur dengan mengiring ke…",["Kanan","Kiri","Meniarap","Terlentang"],"Sunat tidur mengiring ke kanan."],
+["Apabila bersin, kita mengucapkan…",["Alhamdulillah","Yarhamukallah","Bismillah","Insya-Allah"],"Orang yang bersin ucap Alhamdulillah."],
+["Apabila mendengar orang bersin mengucap Alhamdulillah, kita menjawab…",["Yarhamukallah","Alhamdulillah","Waalaikumussalam","Amin"],"Jawab dengan Yarhamukallah."],
+["Hukum menjawab salam ialah…",["Wajib","Sunat","Harus","Makruh"],"Memberi salam sunat, menjawab salam wajib."],
+["Apabila menguap, kita hendaklah…",["Menutup mulut dengan tangan","Bersuara kuat","Membuka mulut luas","Ketawa"],"Tutup mulut ketika menguap."],
+["Apabila azan berkumandang, kita sepatutnya…",["Diam dan menjawab azan","Terus bermain","Menguatkan televisyen","Bercakap kuat"],"Hormati azan dengan diam dan menjawabnya."],
+["Antara adab terhadap ibu bapa ialah…",["Bercakap dengan lembut","Meninggikan suara","Berkata 'ah'","Membantah arahan"],"Allah melarang berkata 'ah' kepada ibu bapa."],
+["Mungkir janji ialah salah satu tanda orang…",["Munafik","Soleh","Sabar","Amanah"],"Tanda munafik: berbohong, mungkir janji, khianat."],
+["Sifat bercakap benar dipanggil…",["Siddiq","Kizib","Hasad","Takabbur"],"Siddiq = benar. Kizib = berbohong."],
+["Yang manakah akhlak tercela (mazmumah)?",["Mengumpat","Bersyukur","Pemaaf","Tolong-menolong"],"Mengumpat ialah akhlak tercela."],
+["Ketika keluar dari tandas, kita mengucapkan…",["Ghufranaka","Bismillah","Assalamualaikum","Subhanallah"],"Ghufranaka bermaksud: aku memohon keampunan-Mu."]
+]},
+{id:"jawi",n:"Jawi",a:"جاوي",c:"#c08a00",d:"Huruf tambahan Jawi dan ejaan perkataan biasa.",
+notes:[
+["Huruf tambahan Jawi",`<p>Huruf ini tiada dalam huruf Arab. Ia ditambah untuk bunyi bahasa Melayu.</p><div class="scroll"><table><tr><th>Huruf</th><th>Bunyi</th><th>Contoh</th></tr><tr><td class="ar" style="font-size:30px">چ</td><td>ca</td><td>cawan</td></tr><tr><td class="ar" style="font-size:30px">ڠ</td><td>nga</td><td>bunga</td></tr><tr><td class="ar" style="font-size:30px">ڤ</td><td>pa</td><td>padi</td></tr><tr><td class="ar" style="font-size:30px">ݢ</td><td>ga</td><td>gajah</td></tr><tr><td class="ar" style="font-size:30px">ۏ</td><td>va</td><td>van</td></tr><tr><td class="ar" style="font-size:30px">ڽ</td><td>nya</td><td>nyanyi</td></tr></table></div>`],
+["Ejaan perkataan biasa",`<div class="scroll"><table><tr><th>Rumi</th><th>Jawi</th></tr>
+<tr><td>ibu</td><td class="ar" style="font-size:26px">ايبو</td></tr><tr><td>bapa</td><td class="ar" style="font-size:26px">باڤ</td></tr><tr><td>buku</td><td class="ar" style="font-size:26px">بوکو</td></tr><tr><td>rumah</td><td class="ar" style="font-size:26px">رومه</td></tr><tr><td>sekolah</td><td class="ar" style="font-size:26px">سکوله</td></tr><tr><td>makan</td><td class="ar" style="font-size:26px">ماکن</td></tr><tr><td>ikan</td><td class="ar" style="font-size:26px">ايکن</td></tr><tr><td>kakak</td><td class="ar" style="font-size:26px">کاکق</td></tr></table></div><div class="tip">Jawi ditulis dari <b>kanan ke kiri</b>. Bunyi "k" di akhir perkataan Melayu biasanya dieja dengan <span class="ar">ق</span>, seperti کاکق (kakak).</div>`]
+],
+q:[
+["Jawi ditulis dari…",["Kanan ke kiri","Kiri ke kanan","Atas ke bawah","Bawah ke atas"],"Tulisan Jawi ditulis dari kanan ke kiri."],
+["Perkataan 'kakak' dalam Jawi ialah…",["کاکق","کاکک","ككق","کاکا"],"Bunyi k di akhir perkataan dieja dengan ق.",1]
+],
+gen:{type:"jawi"}},
+{id:"arab",n:"Bahasa Arab",a:"العربية",c:"#3a9d3a",d:"Perbendaharaan kata asas, nombor dan ucapan harian.",
+notes:[
+["Perkataan asas",""],
+["Nombor 1 hingga 10",""],
+["Ucapan harian",`<div class="scroll"><table><tr><th>Arab</th><th>Maksud</th></tr><tr><td class="ar" style="font-size:24px">صَبَاحُ الْخَيْرِ</td><td>Selamat pagi</td></tr><tr><td class="ar" style="font-size:24px">مَسَاءُ الْخَيْرِ</td><td>Selamat petang</td></tr><tr><td class="ar" style="font-size:24px">شُكْرًا</td><td>Terima kasih</td></tr><tr><td class="ar" style="font-size:24px">عَفْوًا</td><td>Sama-sama</td></tr><tr><td class="ar" style="font-size:24px">مَا اسْمُكَ؟</td><td>Siapa nama kamu? (lelaki)</td></tr><tr><td class="ar" style="font-size:24px">اِسْمِيْ …</td><td>Nama saya …</td></tr><tr><td class="ar" style="font-size:24px">كَيْفَ حَالُكَ؟</td><td>Apa khabar?</td></tr></table></div>`]
+],
+q:[
+["Apakah maksud 'شُكْرًا'?",["Terima kasih","Selamat pagi","Sama-sama","Apa khabar?"],"شكرا = terima kasih."],
+["Apakah maksud 'صَبَاحُ الْخَيْرِ'?",["Selamat pagi","Selamat petang","Selamat jalan","Terima kasih"],"صباح الخير = selamat pagi."],
+["Apakah maksud 'مَا اسْمُكَ؟'?",["Siapa nama kamu?","Di mana rumah kamu?","Apa khabar?","Berapa umur kamu?"],"ما اسمك = siapa nama kamu."]
+],
+gen:{type:"arab"}}
+];
+const JAWI_L=[["چ","ca"],["ڠ","nga"],["ڤ","pa"],["ݢ","ga"],["ۏ","va"],["ڽ","nya"]];
+const JAWI_W=[["ibu","ايبو"],["bapa","باڤ"],["buku","بوکو"],["rumah","رومه"],["sekolah","سکوله"],["makan","ماکن"],["ikan","ايکن"]];
+const AR_W=[["كِتَابٌ","buku"],["قَلَمٌ","pen"],["مَدْرَسَةٌ","sekolah"],["مَسْجِدٌ","masjid"],["بَيْتٌ","rumah"],["بَابٌ","pintu"],["شَمْسٌ","matahari"],["قَمَرٌ","bulan"],["مَاءٌ","air"],["أَبٌ","bapa"],["أُمٌّ","ibu"],["مُعَلِّمٌ","guru"],["طَالِبٌ","murid"],["كُرْسِيٌّ","kerusi"]];
+const AR_N=[["وَاحِدٌ","1 (satu)"],["اِثْنَانِ","2 (dua)"],["ثَلَاثَةٌ","3 (tiga)"],["أَرْبَعَةٌ","4 (empat)"],["خَمْسَةٌ","5 (lima)"],["سِتَّةٌ","6 (enam)"],["سَبْعَةٌ","7 (tujuh)"],["ثَمَانِيَةٌ","8 (lapan)"],["تِسْعَةٌ","9 (sembilan)"],["عَشَرَةٌ","10 (sepuluh)"]];
+const S=Object.fromEntries(SUBJ.map(s=>[s.id,s]));
+const tbl=(rows,h)=>`<div class="scroll"><table><tr><th>${h[0]}</th><th>${h[1]}</th></tr>${rows.map(r=>`<tr><td class="ar" style="font-size:26px">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>`;
+S.arab.notes[0][1]=tbl(AR_W,["Arab","Maksud"]);
+S.arab.notes[1][1]=tbl(AR_N,["Arab","Nombor"]);
+
+const pick=(arr,n,not)=>shuffle(arr.filter(x=>x!==not)).slice(0,n);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* Build question bank: {id,s,q,big,opts:[correct,...],e,optAr} */
+const BANK=[];
+SUBJ.forEach(s=>s.q.forEach((x,i)=>BANK.push({id:s.id+i,s:s.id,q:x[0],opts:x[1],e:x[2],optAr:!!x[3]})));
+JAWI_L.forEach((x,i)=>BANK.push({id:"jl"+i,s:"jawi",q:"Huruf Jawi ini berbunyi…",big:x[0],opts:[x[1],...pick(JAWI_L.map(y=>y[1]),3,x[1])],e:`${x[0]} = ${x[1]}`}));
+JAWI_W.forEach((x,i)=>BANK.push({id:"jw"+i,s:"jawi",q:`Pilih ejaan Jawi yang betul bagi perkataan "${x[0]}".`,opts:[x[1],...pick(JAWI_W.map(y=>y[1]),3,x[1])],e:`${x[0]} = ${x[1]}`,optAr:true}));
+JAWI_W.forEach((x,i)=>BANK.push({id:"jr"+i,s:"jawi",q:"Apakah perkataan Jawi ini dalam rumi?",big:x[1],opts:[x[0],...pick(JAWI_W.map(y=>y[0]),3,x[0])],e:`${x[1]} = ${x[0]}`}));
+AR_W.forEach((x,i)=>BANK.push({id:"aw"+i,s:"arab",q:"Apakah maksud perkataan ini?",big:x[0],opts:[x[1],...pick(AR_W.map(y=>y[1]),3,x[1])],e:`${x[0]} = ${x[1]}`}));
+AR_N.forEach((x,i)=>BANK.push({id:"an"+i,s:"arab",q:"Nombor berapakah ini?",big:x[0],opts:[x[1],...pick(AR_N.map(y=>y[1]),3,x[1])],e:`${x[0]} = ${x[1]}`}));
+const BYID=Object.fromEntries(BANK.map(b=>[b.id,b]));
+
+/* ---------- STATE ---------- */
+const KEY="upkk-v1";
+let P={name:"",best:{},wrong:[],ans:0,ok:0};
+try{const r=localStorage.getItem(KEY);if(r)P={...P,...JSON.parse(r)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+let Q=null;
+const view=document.getElementById('view');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LET="ABCD";
+
+/* ---------- HEADER + STAR ---------- */
+const svg=document.getElementById('star');
+function sector(cx,cy,r0,r1,a0,a1){const p=(r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];const[x0,y0]=p(r1,a0),[x1,y1]=p(r1,a1),[x2,y2]=p(r0,a1),[x3,y3]=p(r0,a0);const lg=a1-a0>Math.PI?1:0;return`M${x0} ${y0}A${r1} ${r1} 0 ${lg} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${lg} 0 ${x3} ${y3}Z`}
+function drawStar(){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const cx=W/2,cy=H/2,R=Math.min(W,H)/2-34,r0=R*.42,n=SUBJ.length,step=2*Math.PI/n,gap=.05;let o="";
+ SUBJ.forEach((s,i)=>{const a0=-Math.PI/2-step/2+i*step+gap,a1=a0+step-2*gap,b=P.best[s.id]||0,rf=r0+(R-r0)*Math.max(b,0.04)/100;
+  o+=`<path d="${sector(cx,cy,r0,R,a0,a1)}" fill="rgba(255,255,255,.1)"/><path d="${sector(cx,cy,r0,rf,a0,a1)}" fill="${s.c}" stroke="rgba(255,255,255,.5)" stroke-width="1"/>`;
+  const am=(a0+a1)/2,lr=R+18;o+=`<text x="${cx+lr*Math.cos(am)}" y="${cy+lr*Math.sin(am)}" fill="#fff" font-size="${W<360?12:14}" font-weight="700" text-anchor="middle" dominant-baseline="middle">${esc(s.n.split(' ')[0])} ${b}%</text>`});
+ const sq=r0*.78;const avg=Math.round(SUBJ.reduce((t,s)=>t+(P.best[s.id]||0),0)/n);
+ o+=`<g transform="translate(${cx} ${cy})"><rect x="${-sq/2}" y="${-sq/2}" width="${sq}" height="${sq}" fill="#f6a821"/><rect x="${-sq/2}" y="${-sq/2}" width="${sq}" height="${sq}" fill="#f6a821" transform="rotate(45)"/><circle r="${sq*.42}" fill="#0f4c5c"/><text y="2" fill="#fff" font-size="${Math.max(18,sq*.32)}" font-weight="800" text-anchor="middle" dominant-baseline="middle">${avg}%</text></g>`;
+ svg.innerHTML=o}
+const roStar=new ResizeObserver(drawStar);roStar.observe(svg);
+function header(){const h=document.getElementById('hello');h.textContent=P.name?`Assalamualaikum, ${P.name}! Jom ulang kaji UPKK`:"Assalamualaikum! Jom ulang kaji UPKK";
+ document.getElementById('sAns').textContent=P.ans;document.getElementById('sPct').textContent=(P.ans?Math.round(P.ok/P.ans*100):0)+"%";document.getElementById('sWrong').textContent=P.wrong.length;drawStar()}
+const nm=document.getElementById('nm');nm.value=P.name;nm.addEventListener('input',()=>{P.name=nm.value.trim();save();header()});
+
+/* ---------- VIEWS ---------- */
+function home(){Q=null;
+ view.innerHTML=`<h2 class="sec">Pilih subjek</h2><div class="grid">${SUBJ.map(s=>{const b=P.best[s.id]||0,c=BANK.filter(x=>x.s===s.id).length;return`<article class="sub" style="--c:${s.c}"><div class="top"><h3>${s.n}</h3><span class="ar">${s.a}</span></div><p>${s.d}</p><div class="meter"><i style="width:${b}%"></i></div><div class="meta"><span>Markah terbaik: ${b}%</span><span>${c} soalan</span></div><div class="row"><button data-go="nota" data-s="${s.id}">Nota</button><button class="k" data-go="kuiz" data-s="${s.id}">Kuiz</button></div></article>`}).join('')}</div>
+ <div class="extra"><div class="wide"><div><h3>Ujian percubaan</h3><p>20 soalan bercampur daripada semua subjek.</p></div><button class="btn sun" data-go="campur">Mula ujian</button></div>
+ <div class="wide"><div><h3>Ulang soalan salah</h3><p>${P.wrong.length?`${P.wrong.length} soalan yang pernah dijawab salah.`:"Belum ada soalan salah. Bagus!"}</p></div><button class="btn" data-go="salah" ${P.wrong.length?"":"disabled"}>Ulang</button></div></div>`;
+ header()}
+function notes(id){const s=S[id];view.innerHTML=`<div class="bar" style="--c:${s.c}"><button class="btn ghost" data-go="home">← Kembali</button><h2>Nota ${s.n}</h2></div><div class="notes" style="--c:${s.c}">${s.notes.map(n=>`<section class="note"><h3>${n[0]}</h3>${n[1]}</section>`).join('')}<div class="row" style="max-width:360px"><button class="btn" style="background:${s.c}" data-go="kuiz" data-s="${id}">Cuba kuiz ${s.n}</button></div></div>`;scrollTo(0,view.offsetTop-20)}
+function start(list,title,color,sid){const qs=list.map(b=>{const o=shuffle(b.opts.map((t,i)=>({t,ok:i===0})));return{id:b.id,s:b.s,q:b.q,big:b.big,e:b.e,optAr:b.optAr,o}});Q={qs,i:0,res:[],title,color,sid,picked:null};qview()}
+function qview(){const q=Q.qs[Q.i],s=S[q.s],c=Q.color||s.c;
+ view.innerHTML=`<div class="quiz" style="--c:${c}"><div class="bar"><button class="btn ghost" data-go="home">← Berhenti</button><h2>${esc(Q.title)}</h2></div>
+ <div class="dots">${Q.qs.map((_,i)=>`<i class="${i<Q.i?(Q.res[i]?"ok":"no"):i===Q.i?"now":""}"></i>`).join('')}</div>
+ <div class="qcard" style="--c:${s.c}"><div class="num">Soalan ${Q.i+1} daripada ${Q.qs.length} · ${s.n}</div><h3>${q.q}</h3>${q.big?`<div class="big ar">${q.big}</div>`:""}
+ <div class="opts">${q.o.map((x,i)=>`<button class="opt" data-o="${i}"><span class="l">${LET[i]}</span><span class="${q.optAr?"ar":""}">${x.t}</span></button>`).join('')}</div><div id="fb"></div></div></div>`;scrollTo(0,view.offsetTop-20)}
+function answer(i){if(Q.picked!==null)return;const q=Q.qs[Q.i];Q.picked=i;const ok=q.o[i].ok;Q.res.push(ok);P.ans++;if(ok){P.ok++;P.wrong=P.wrong.filter(x=>x!==q.id)}else if(!P.wrong.includes(q.id))P.wrong.push(q.id);save();
+ view.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(q.o[j].ok)b.classList.add('right');else if(j===i)b.classList.add('wrong')});
+ const praise=["Betul! Hebat!","Tepat sekali!","Bagus, teruskan!","MasyaAllah, betul!"];
+ document.getElementById('fb').innerHTML=`<div class="fb ${ok?"ok":"no"}"><b>${ok?praise[Math.floor(Math.random()*praise.length)]:"Belum tepat."}</b> ${q.e}</div><div class="next"><button class="btn sun" id="nx">${Q.i+1<Q.qs.length?"Soalan seterusnya →":"Lihat keputusan"}</button></div>`;
+ document.getElementById('nx').focus();header()}
+function next(){Q.picked=null;Q.i++;if(Q.i<Q.qs.length)qview();else result()}
+function result(){const n=Q.qs.length,k=Q.res.filter(Boolean).length,pct=Math.round(k/n*100);
+ if(Q.sid){P.best[Q.sid]=Math.max(P.best[Q.sid]||0,pct);save()}
+ const msg=pct===100?"Cemerlang! Semua betul. Alhamdulillah!":pct>=80?"Sangat bagus! Sikit lagi untuk markah penuh.":pct>=50?"Bagus! Baca nota sekali lagi dan cuba semula.":"Jangan putus asa. Baca nota dahulu, kemudian cuba lagi.";
+ const wrong=Q.qs.map((q,i)=>[q,Q.res[i]]).filter(x=>!x[1]).map(x=>x[0]);
+ view.innerHTML=`<div class="quiz result" style="--c:${Q.color||S[Q.qs[0].s].c}"><h2>${esc(Q.title)}</h2><div class="score">${k}/${n}</div><p style="font-size:20px;font-weight:800">${pct}% · ${msg}</p>
+ <div class="row" style="justify-content:center"><button class="btn" data-go="again">Cuba lagi</button>${Q.sid?`<button class="btn ghost" data-go="nota" data-s="${Q.sid}">Baca nota</button>`:""}<button class="btn ghost" data-go="home">Menu utama</button></div>
+ ${wrong.length?`<div class="review"><h3>Semak jawapan yang salah</h3><ol>${wrong.map(q=>`<li><b>${q.q}</b>${q.big?` <span class="ar" style="font-size:24px">${q.big}</span>`:""}<br>Jawapan: <span class="${q.optAr?"ar":""}" style="font-weight:800">${q.o.find(x=>x.ok).t}</span><div class="e">${q.e}</div></li>`).join('')}</ol></div>`:""}</div>`;
+ Q.last={...Q};header();scrollTo(0,view.offsetTop-20)}
+let lastStart=null;
+function go(k,sid){
+ if(k==="home")home();
+ else if(k==="nota")notes(sid);
+ else if(k==="kuiz"){const pool=BANK.filter(b=>b.s===sid);lastStart=()=>start(shuffle(pool).slice(0,10),"Kuiz "+S[sid].n,null,sid);lastStart()}
+ else if(k==="campur"){lastStart=()=>{const per=SUBJ.map(s=>shuffle(BANK.filter(b=>b.s===s.id)).slice(0,3)).flat();start(shuffle(per).slice(0,20),"Ujian percubaan","#0f4c5c",null)};lastStart()}
+ else if(k==="salah"){lastStart=()=>{const l=P.wrong.map(id=>BYID[id]).filter(Boolean);if(!l.length){home();return}start(shuffle(l).slice(0,15),"Ulang soalan salah","#d64545",null)};lastStart()}
+ else if(k==="again"&&lastStart)lastStart();
+}
+view.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.go)go(b.dataset.go,b.dataset.s);else if(b.dataset.o!==undefined)answer(+b.dataset.o);else if(b.id==="nx")next()});
+document.addEventListener('keydown',e=>{if(!Q||e.target.tagName==="INPUT")return;const i="1234abcd".indexOf(e.key.toLowerCase());if(Q.picked===null&&i>=0&&Q.qs[Q.i])answer(i%4)});
+home();
+}
+</script>
+</body>
+</html>
