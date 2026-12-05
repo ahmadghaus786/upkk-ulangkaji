@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Gantikan dengan Gmail Papa dan Mama (huruf kecil).
+    function isParent() {
+      return request.auth != null &&
+        request.auth.token.email in ['EMAIL_PAPA@gmail.com', 'EMAIL_MAMA@gmail.com'];
+    }
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+      allow read: if isParent();
+
+      match /results/{rid} {
+        allow read, create: if isOwner(uid);
+        allow read: if isParent();
+      }
+    }
+  }
+}

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UPKK Ulang Kaji</title>
+<script src="firebase-config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -34,6 +35,24 @@ header{background:var(--band);color:var(--bandInk);background-image:radial-gradi
 .namebox label{font-size:14px;opacity:.9}
 .namebox input{font:16px Nunito,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;width:200px}
 .namebox input::placeholder{color:rgba(255,255,255,.6)}
+.acct{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:14px}
+.acct:empty{display:none}
+.acct img{width:32px;height:32px;border-radius:50%}
+.acct button{min-height:38px;padding:6px 14px;background:rgba(255,255,255,.14);color:#fff;font-size:14px}
+.acct button.gold{background:var(--sun);color:#1b1300}
+.login{max-width:520px;margin:0 auto;text-align:center;background:var(--card);border-radius:22px;padding:clamp(22px,5vw,40px)}
+.login h2{font-size:34px;margin-bottom:8px}
+.login p{color:var(--soft);margin:6px 0}
+.gbtn{display:inline-flex;gap:12px;align-items:center;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-size:17px;padding:12px 22px;margin:18px 0 6px}
+.linkbtn{background:none;color:var(--soft);text-decoration:underline;font-weight:600;font-size:15px}
+.err{color:var(--bad);font-weight:700}
+.kid{background:var(--card);border-radius:18px;padding:18px 20px;margin-bottom:16px}
+.kid h3{font-size:26px}
+.kid .sm{color:var(--soft);font-size:14px}
+.kid .bars{display:grid;gap:8px;margin:14px 0}
+.kid .br{display:grid;grid-template-columns:minmax(7em,10em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:15px}
+.kid .br b{text-align:right;font-variant-numeric:tabular-nums}
+.kid td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fig{position:relative;min-height:340px}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
 .fig svg text{font-family:"Baloo 2",sans-serif}
@@ -116,12 +135,13 @@ footer{color:var(--soft);font-size:14px}
       <div class="stat"><b id="sWrong">0</b><span>soalan untuk diulang</span></div>
     </div>
     <div class="namebox"><label for="nm">Nama:</label><input id="nm" placeholder="Tulis nama di sini" maxlength="24" autocomplete="off"></div>
+    <div class="acct" id="acct"></div>
   </div>
   <div class="fig" id="starFig"><svg id="star" role="img" aria-label="Bintang pencapaian bagi setiap subjek"></svg></div>
 </div></header>
 
 <main class="band"><div class="wrap" id="view"></div></main>
-<footer class="band"><div class="wrap">Nota dan soalan disediakan sebagai bahan ulang kaji umum berdasarkan topik KAFA. Sentiasa rujuk buku teks dan ustaz/ustazah. Kemajuan disimpan dalam pelayar peranti ini sahaja.</div></footer>
+<footer class="band"><div class="wrap">Nota dan soalan disediakan sebagai bahan ulang kaji umum berdasarkan topik KAFA. Sentiasa rujuk buku teks dan ustaz/ustazah. Jika log masuk, markah disimpan dalam akaun. Jika tidak, markah disimpan dalam peranti ini sahaja.</div></footer>
 
 <script>
 {
@@ -310,9 +330,18 @@ const BYID=Object.fromEntries(BANK.map(b=>[b.id,b]));
 
 /* ---------- STATE ---------- */
 const KEY="upkk-v1";
-let P={name:"",best:{},wrong:[],ans:0,ok:0,day:{d:"",ans:0,ok:0}};
-try{const r=localStorage.getItem(KEY);if(r)P={...P,...JSON.parse(r)}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const BLANK=()=>({name:"",best:{},wrong:[],ans:0,ok:0,day:{d:"",ans:0,ok:0}});
+const CFG=window.FIREBASE_CONFIG||null;
+let USER=null,CLOUD=null,MODE=CFG?"loading":"off",PARENT=false,syncT=null;
+const loadLocal=k=>{try{const r=localStorage.getItem(k);return r?JSON.parse(r):null}catch(e){return null}};
+const keyFor=()=>USER?KEY+"-"+USER.uid:KEY;
+function clean(x){const b=BLANK(),o={};for(const k in b)o[k]=x&&x[k]!==undefined?x[k]:b[k];return o}
+function merge(a,b){a=clean(a);b=clean(b);const o={...b,name:a.name||b.name,best:{...b.best}};
+ for(const[k,v]of Object.entries(a.best))o.best[k]=Math.max(v,o.best[k]||0);
+ o.wrong=[...new Set([...a.wrong,...b.wrong])];o.ans=Math.max(a.ans,b.ans);o.ok=Math.max(a.ok,b.ok);o.day=(a.day.d||"")>=(b.day.d||"")?a.day:b.day;return o}
+let P=clean(loadLocal(KEY));
+const save=()=>{try{localStorage.setItem(keyFor(),JSON.stringify(P))}catch(e){}
+ if(USER&&CLOUD&&!PARENT){clearTimeout(syncT);syncT=setTimeout(()=>CLOUD.saveState(P).catch(e=>console.warn(e)),1000)}};
 let Q=null;
 const view=document.getElementById('view');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -356,6 +385,7 @@ function result(){const n=Q.qs.length,k=Q.res.filter(Boolean).length,pct=Math.ro
  if(Q.sid){P.best[Q.sid]=Math.max(P.best[Q.sid]||0,pct);save()}
  const msg=pct===100?"Cemerlang! Semua betul. Alhamdulillah!":pct>=80?"Sangat bagus! Sikit lagi untuk markah penuh.":pct>=50?"Bagus! Baca nota sekali lagi dan cuba semula.":"Jangan putus asa. Baca nota dahulu, kemudian cuba lagi.";
  const wrong=Q.qs.map((q,i)=>[q,Q.res[i]]).filter(x=>!x[1]).map(x=>x[0]);
+ if(USER&&CLOUD&&!PARENT)CLOUD.addResult({title:Q.title,sid:Q.sid||"",k,n,pct,weak:[...new Set(wrong.map(q=>S[q.s].n))]}).catch(e=>console.warn(e));
  view.innerHTML=`<div class="quiz result" style="--c:${Q.color||S[Q.qs[0].s].c}"><h2>${esc(Q.title)}</h2><div class="score">${k}/${n}</div><p style="font-size:20px;font-weight:800">${pct}% · ${msg}</p>
  <div class="row" style="justify-content:center"><button class="btn" data-go="again">Cuba lagi</button>${Q.sid?`<button class="btn ghost" data-go="nota" data-s="${Q.sid}">Baca nota</button>`:""}<button class="btn ghost" data-go="home">Menu utama</button></div>
  ${sendBox(k,n,pct,wrong)}
@@ -380,13 +410,70 @@ function go(k,sid){
  else if(k==="campur"){lastStart=()=>{const per=SUBJ.map(s=>shuffle(BANK.filter(b=>b.s===s.id)).slice(0,3)).flat();start(shuffle(per).slice(0,20),"Ujian percubaan","#0f4c5c",null)};lastStart()}
  else if(k==="salah"){lastStart=()=>{const l=P.wrong.map(id=>BYID[id]).filter(Boolean);if(!l.length){home();return}start(shuffle(l).slice(0,15),"Ulang soalan salah","#d64545",null)};lastStart()}
  else if(k==="again"&&lastStart)lastStart();
+ else if(k==="login"){const er=document.getElementById('lerr');if(er)er.textContent="";CLOUD&&CLOUD.login().catch(e=>{console.warn(e);if(er)er.textContent="Log masuk tidak berjaya ("+(e.code||"ralat")+"). Cuba lagi."})}
+ else if(k==="guest"){try{localStorage.setItem("upkk-guest","1")}catch(e){}home()}
+ else if(k==="logout"){try{localStorage.removeItem("upkk-guest")}catch(e){}CLOUD&&CLOUD.logout()}
+ else if(k==="parent")parentView();
  else if(k==="copy"){const n=document.getElementById('sendNote');const done=()=>{n.textContent="Mesej disalin. Tampal (paste) dalam Messages dan hantar kepada Mama dan Papa."};
   try{navigator.clipboard.writeText(SENDTXT).then(done,()=>{selTxt();n.textContent="Tekan lama pada mesej di atas untuk salin."})}catch(e){selTxt();n.textContent="Tekan lama pada mesej di atas untuk salin."}}
 }
+document.getElementById('acct').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.go)go(b.dataset.go)});
 view.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.go)go(b.dataset.go,b.dataset.s);else if(b.dataset.o!==undefined)answer(+b.dataset.o);else if(b.id==="nx")next()});
 document.addEventListener('keydown',e=>{if(!Q||e.target.tagName==="INPUT")return;const i="1234abcd".indexOf(e.key.toLowerCase());if(Q.picked===null&&i>=0&&Q.qs[Q.i])answer(i%4)});
-home();
+const G='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>';
+function guest(){try{return localStorage.getItem("upkk-guest")==="1"}catch(e){return false}}
+function acct(){const a=document.getElementById('acct');
+ if(MODE==="off"){a.innerHTML="";return}
+ if(MODE==="failed"){a.innerHTML=`<span>Tidak dapat sambung untuk log masuk. Markah disimpan dalam peranti ini sahaja.</span>`;return}
+ if(USER)a.innerHTML=`${USER.photo?`<img src="${esc(USER.photo)}" alt="" referrerpolicy="no-referrer">`:""}<span>${esc(USER.email)}${PARENT?" (ibu bapa)":" · markah disimpan dalam akaun"}</span>${PARENT?`<button class="gold" data-go="parent">Lihat markah anak</button>`:""}<button data-go="logout">Log keluar</button>`;
+ else if(MODE==="on")a.innerHTML=`<span>Belum log masuk.</span><button class="gold" data-go="login">Log masuk dengan Google</button>`;
+ else a.innerHTML=""}
+function loginView(){Q=null;header();
+ view.innerHTML=`<div class="login"><h2>Log masuk</h2><p>Log masuk dengan akaun Gmail supaya markah disimpan dan Mama & Papa boleh melihatnya.</p><button class="gbtn" data-go="login">${G}Log masuk dengan Google</button><div class="err" id="lerr" role="alert"></div><p><button class="linkbtn" data-go="guest">Teruskan tanpa log masuk</button></p><p style="font-size:14px">Tanpa log masuk, markah hanya disimpan dalam peranti ini.</p></div>`}
+const fmtT=t=>{try{const d=t&&t.toDate?t.toDate():null;return d?d.toLocaleDateString("ms-MY",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("ms-MY",{hour:"numeric",minute:"2-digit"}):"–"}catch(e){return"–"}};
+async function parentView(){Q=null;view.innerHTML=`<div class="bar"><button class="btn ghost" data-go="home">← Kembali</button><h2>Markah anak</h2></div><p>Memuatkan…</p>`;
+ let kids;try{kids=await CLOUD.loadKids()}catch(e){console.warn(e);view.innerHTML=`<div class="bar"><button class="btn ghost" data-go="home">← Kembali</button><h2>Markah anak</h2></div><p class="err">Tidak dapat memuatkan markah. Semak sambungan internet atau peraturan Firestore.</p>`;return}
+ const td=today();
+ view.innerHTML=`<div class="bar"><button class="btn ghost" data-go="home">← Kembali</button><h2>Markah anak</h2><button class="btn ghost" data-go="parent">Muat semula</button></div>`+(kids.length?kids.map(k=>{const d=clean(k.data);const dy=d.day.d===td?d.day:{ans:0,ok:0};
+  return `<section class="kid"><h3>${esc(d.name||k.data.email||"Anak")}</h3><div class="sm">${esc(k.data.email||"")} · kemas kini ${fmtT(k.data.updated)}</div>
+  <p><b>Hari ini:</b> ${dy.ans} soalan, ${dy.ok} betul · <b>Keseluruhan:</b> ${d.ans} soalan, ${d.ans?Math.round(d.ok/d.ans*100):0}% betul · <b>Soalan untuk diulang:</b> ${d.wrong.length}</p>
+  <div class="bars">${SUBJ.map(s=>{const b=+d.best[s.id]||0;return`<div class="br" style="--c:${s.c}"><span>${s.n}</span><div class="meter"><i style="width:${b}%"></i></div><b>${b}%</b></div>`}).join('')}</div>
+  <h3 style="font-size:20px;margin:6px 0">Kuiz terkini</h3>${k.results.length?`<div class="scroll"><table><tr><th>Masa</th><th>Kuiz</th><th>Markah</th><th>Perlu ulang kaji</th></tr>${k.results.map(r=>`<tr><td style="white-space:nowrap">${fmtT(r.at)}</td><td>${esc(r.title||"")}</td><td class="n">${+r.k||0}/${+r.n||0} (${+r.pct||0}%)</td><td>${esc((r.weak||[]).join(", ")||"–")}</td></tr>`).join('')}</table></div>`:`<p class="sm">Belum ada kuiz.</p>`}</section>`}).join(''):`<p>Belum ada markah anak. Minta anak log masuk dan jawab satu kuiz.</p>`)}
+window.APP={
+ ready(api){CLOUD=api;MODE=api?"on":"failed";acct();if(!api)home()},
+ async user(u){USER=u;PARENT=false;
+  if(!u){P=clean(loadLocal(KEY));nm.value=P.name;acct();if(guest())home();else loginView();return}
+  view.innerHTML=`<p>Memuatkan markah…</p>`;
+  try{PARENT=await CLOUD.isParent()}catch(e){}
+  let cloud=null;if(!PARENT){try{cloud=await CLOUD.loadMe()}catch(e){console.warn(e)}}
+  const local=loadLocal(keyFor());
+  P=cloud?merge(cloud,local||{}):merge(local||loadLocal(KEY)||{},{});
+  if(!P.name&&u.name)P.name=u.name.split(" ")[0];nm.value=P.name;save();acct();
+  if(PARENT)parentView();else home()}
+};
+if(MODE==="off")home();else{view.innerHTML=`<p>Memuatkan…</p>`;setTimeout(()=>{if(MODE==="loading"){MODE="failed";acct();home()}},10000)}
 }
+</script>
+<script type="module">
+const CFG=window.FIREBASE_CONFIG;
+if(CFG&&window.APP){try{
+ const B="https://www.gstatic.com/firebasejs/10.12.2/";
+ const [{initializeApp},A,F]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
+ const app=initializeApp(CFG),auth=A.getAuth(app),db=F.getFirestore(app);
+ const prov=new A.GoogleAuthProvider();prov.setCustomParameters({prompt:"select_account"});
+ const me=()=>auth.currentUser;
+ const api={
+  async login(){try{await A.signInWithPopup(auth,prov)}catch(e){if(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment")await A.signInWithRedirect(auth,prov);else if(e.code!=="auth/popup-closed-by-user"&&e.code!=="auth/cancelled-popup-request")throw e}},
+  logout(){return A.signOut(auth)},
+  async loadMe(){const s=await F.getDoc(F.doc(db,"users",me().uid));return s.exists()?s.data():null},
+  saveState(p){const u=me();if(!u)return Promise.resolve();return F.setDoc(F.doc(db,"users",u.uid),{...p,email:u.email||"",updated:F.serverTimestamp()})},
+  addResult(r){const u=me();if(!u)return Promise.resolve();return F.addDoc(F.collection(db,"users",u.uid,"results"),{...r,at:F.serverTimestamp()})},
+  async isParent(){try{await F.getDocs(F.query(F.collection(db,"users"),F.limit(1)));return true}catch(e){return false}},
+  async loadKids(){const s=await F.getDocs(F.collection(db,"users"));const out=[];for(const d of s.docs){if(d.id===me().uid)continue;const r=await F.getDocs(F.query(F.collection(db,"users",d.id,"results"),F.orderBy("at","desc"),F.limit(15)));out.push({uid:d.id,data:d.data(),results:r.docs.map(x=>x.data())})}return out}
+ };
+ window.APP.ready(api);
+ A.onAuthStateChanged(auth,u=>window.APP.user(u?{uid:u.uid,email:u.email||"",name:u.displayName||"",photo:u.photoURL||""}:null));
+}catch(e){console.warn(e);window.APP.ready(null)}}
 </script>
 </body>
 </html>
